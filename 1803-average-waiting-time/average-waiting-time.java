@@ -1,18 +1,20 @@
 class Solution {
     public double averageWaitingTime(int[][] customers) {
-        double waiting_time = 0;
-        long busy_time = customers[0][0] + customers[0][1];
-        long tot = busy_time - customers[0][0];
+        long tot = 0;
+        int busy_time = 0;
         int n = customers.length;
-        for(int i = 1; i < n; i++){
-            if(busy_time > customers[i][0]){
-                tot += busy_time - customers[i][0];
-            }
-            if(busy_time < customers[i][0]) busy_time = customers[i][0];
-            busy_time += customers[i][1];
-            tot += customers[i][1];
+
+        for (int i = 0; i < n; i++) {
+            int arrival = customers[i][0];
+            int prepTime = customers[i][1];
+
+            // Chef starts when both the chef is free and the customer has arrived
+            busy_time = Math.max(busy_time, arrival) + prepTime;
+            
+            // Total wait = finish time - arrival time
+            tot += (busy_time - arrival);
         }
-        waiting_time = (double)tot / n;
-        return waiting_time;
+
+        return (double) tot / n;
     }
 }
