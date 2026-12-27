@@ -1,3 +1,8 @@
-# Write your MySQL query statement below
-delete p1 from person p1,person p2 
-where p1.email=p2.email and p1.id>p2.id;
+DELETE FROM Person
+WHERE id NOT IN (
+    SELECT min_id FROM (
+        SELECT MIN(id) AS min_id
+        FROM Person
+        GROUP BY email
+    ) AS temp
+);
