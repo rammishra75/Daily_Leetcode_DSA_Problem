@@ -14,30 +14,38 @@
  * }
  */
 class Solution {
-    public int findsum(TreeNode root, HashMap<Integer, Integer> mpp){
-        if(root == null) return 0;
-        int left_sum = findsum(root.left, mpp);
-        int right_sum = findsum(root.right, mpp);
-        int sum = root.val + left_sum + right_sum;
-        mpp.put(sum, mpp.getOrDefault(sum, 0 ) + 1);
-        if(mpp.get(sum) > max_freq) max_freq = mpp.get(sum);
-        return sum;
-    }
-    int max_freq = 0;
+    private int maxFreq = 0;
+    private List<Integer> ans = new ArrayList<>();
+    private Map<Integer, Integer> freqMap = new HashMap<>();
+
     public int[] findFrequentTreeSum(TreeNode root) {
-        HashMap<Integer, Integer> mpp = new HashMap<>();
-        findsum(root, mpp);
-        List<Integer> ans = new ArrayList<>();
-        for(int i : mpp.keySet()){
-            if(mpp.get(i) == max_freq){
-                ans.add(i);
-            }
-        }
-        int n = ans.size();
-        int[] res = new int[n];
-        for(int i = 0; i < n; i++){
+        findSum(root);
+        
+        int[] res = new int[ans.size()];
+        for (int i = 0; i < ans.size(); i++) {
             res[i] = ans.get(i);
         }
         return res;
+    }
+
+    private int findSum(TreeNode root) {
+        if (root == null) return 0;
+
+        int sum = root.val + findSum(root.left) + findSum(root.right);
+        
+        // Update frequency once and store in a local variable
+        int count = freqMap.getOrDefault(sum, 0) + 1;
+        freqMap.put(sum, count);
+
+        // Update result list immediately to avoid a second pass over the map
+        if (count > maxFreq) {
+            maxFreq = count;
+            ans.clear();
+            ans.add(sum);
+        } else if (count == maxFreq) {
+            ans.add(sum);
+        }
+
+        return sum;
     }
 }
